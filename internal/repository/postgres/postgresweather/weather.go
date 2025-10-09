@@ -8,7 +8,6 @@ import (
 	"github.com/Malekpour99/Go-Weather-Report/pkg/richerror"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 func (r *DB) GetAllWeathers(ctx context.Context) ([]models.Weather, error) {
@@ -55,14 +54,10 @@ func (r *DB) GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather,
 	return &weather, nil
 }
 
-func (r *DB) UpsertWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error) {
+func (r *DB) CreateWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error) {
 	const op = "postgresweather.CreateWeather"
 
-	result := r.conn.WithContext(ctx).Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "city"}, {Name: "country"}},
-		DoUpdates: clause.AssignmentColumns([]string{"temperature", "description", "humidity", "wind_speed", "fetched_at", "updated_at"}),
-	}).Create(weather)
-
+	result := r.conn.WithContext(ctx).Create(weather)
 	if result.Error != nil {
 		return nil, richerror.New(op).
 			WithError(result.Error).

@@ -15,7 +15,7 @@ import (
 type Repository interface {
 	GetAllWeathers(ctx context.Context) ([]models.Weather, error)
 	GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error)
-	UpsertWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error)
+	CreateWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error)
 }
 
 type Config struct {
@@ -101,7 +101,7 @@ func (s *Service) CreateWeather(ctx context.Context, weatherInput schemata.Creat
 		weather.Description = weather_data.Weather[0].Description
 	}
 
-	upsertedWeather, dbErr := s.repository.UpsertWeather(ctx, weather)
+	upsertedWeather, dbErr := s.repository.CreateWeather(ctx, weather)
 	if dbErr != nil {
 		return nil, richerror.New(op).
 			WithError(dbErr).
