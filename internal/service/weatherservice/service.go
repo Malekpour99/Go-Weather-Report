@@ -5,6 +5,7 @@ import (
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
 	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/richerror"
 	"github.com/google/uuid"
 )
 
@@ -30,9 +31,11 @@ func New(config Config, repository Repository) Service {
 }
 
 func (s Service) GetAllWeathers(ctx context.Context) ([]schemata.WeatherResponse, error) {
+	const op = "weatherservice.GetAllWeathers"
+
 	weathers, err := s.repository.GetAllWeathers(ctx)
 	if err != nil {
-		return nil, err
+		return nil, richerror.New(op).WithError(err)
 	}
 
 	responses := make([]schemata.WeatherResponse, len(weathers))
@@ -44,9 +47,13 @@ func (s Service) GetAllWeathers(ctx context.Context) ([]schemata.WeatherResponse
 }
 
 func (s *Service) GetWeatherByID(ctx context.Context, id uuid.UUID) (*schemata.WeatherResponse, error) {
+	const op = "weatherservice.GetWeatherByID"
+
 	weather, err := s.repository.GetWeatherByID(ctx, id)
 	if err != nil {
-		return nil, err
+		return nil, richerror.New(op).
+			WithError(err).
+			WithMeta(map[string]any{"id": id})
 	}
 
 	response := weather.ToResponse()

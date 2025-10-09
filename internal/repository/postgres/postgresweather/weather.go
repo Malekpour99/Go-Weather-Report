@@ -2,14 +2,16 @@ package postgresweather
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/errormsg"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/richerror"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
 func (r *DB) GetAllWeathers(ctx context.Context) ([]models.Weather, error) {
+	const op = "postgresweather.GetAllWeathers"
 	var weathers []models.Weather
 
 	result := r.conn.WithContext(ctx).
@@ -17,25 +19,36 @@ func (r *DB) GetAllWeathers(ctx context.Context) ([]models.Weather, error) {
 		Find(&weathers)
 
 	if result.Error != nil {
-		return nil, fmt.Errorf("failed to retrieve weather records: %w", result.Error)
+		return nil, richerror.New(op).
+			WithError(result.Error).
+			WithMessage(errormsg.ErrorMsgCantScanQueryResult).
+			WithKind(richerror.KindUnexpected)
 	}
 
 	return weathers, nil
 }
 
 func (r *DB) GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error) {
+	const op = "postgresweather.GetWeatherByID"
 	var weather models.Weather
 
 	result := r.conn.WithContext(ctx).
 		Where("id = ?", id).
 		First(&weather)
 
-	if result.Error == gorm.ErrRecordNotFound {
-		return nil, fmt.Errorf("weather record not found")
+	err := result.Error
+	if err == gorm.ErrRecordNotFound {
+		return nil, richerror.New(op).
+			WithError(err).
+			WithMessage(errormsg.ErrorMsgNotFound).
+			WithKind(richerror.KindNotFound)
 	}
 
-	if result.Error != nil {
-		return nil, fmt.Errorf("failed to get weather record: %w", result.Error)
+	if err != nil {
+		return nil, richerror.New(op).
+			WithError(err).
+			WithMessage(errormsg.ErrorMsgCantScanQueryResult).
+			WithKind(richerror.KindUnexpected)
 	}
 
 	return &weather, nil
