@@ -3,6 +3,7 @@ package weatherhandler
 import (
 	"net/http"
 
+	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/httpmsg"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
@@ -35,4 +36,33 @@ func (h *Handler) GetWeatherByID(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, weathers)
+}
+
+// CreateWeather fetches weather data from OpenWeatherMap and stores it
+func (h *Handler) CreateWeather(c echo.Context) error {
+	var req schemata.CreateWeatherInput
+
+	// Bind JSON request to struct
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]any{
+			"error":   "invalid_request",
+			"message": err.Error(),
+		})
+	}
+
+	// Validate struct fields
+	if err := h.validate.Struct(req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]any{
+			"error":   "validation_error",
+			"message": err.Error(),
+		})
+	}
+
+	weather, err := h.weatherSvc.CreateWeather(c.Request().Context(), req)
+	if err != nil {
+		msg, code := httpmsg.Error(err)
+		return echo.NewHTTPError(code, msg)
+	}
+
+	return c.JSON(http.StatusCreated, weather)
 }
