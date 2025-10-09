@@ -11,8 +11,7 @@ CREATE TABLE IF NOT EXISTS weathers (
     wind_speed DOUBLE PRECISION NOT NULL,
     fetched_at TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT unique_city_country UNIQUE (city, country)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_city ON weathers(city);
