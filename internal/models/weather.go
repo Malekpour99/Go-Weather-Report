@@ -16,7 +16,7 @@ type Weather struct {
 	Description string    `gorm:"type:varchar(255)"`
 	Humidity    int       `gorm:"not null"`
 	WindSpeed   float64   `gorm:"not null"`
-	FetchedAt   time.Time `gorm:""`
+	FetchedAt   time.Time `gorm:"not null;index"`
 	CreatedAt   time.Time `gorm:"not null;autoCreateTime"`
 	UpdatedAt   time.Time `gorm:"not null;autoUpdateTime"`
 }

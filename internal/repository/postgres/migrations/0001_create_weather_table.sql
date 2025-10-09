@@ -9,13 +9,13 @@ CREATE TABLE IF NOT EXISTS weathers (
     description VARCHAR(255),
     humidity INTEGER NOT NULL,
     wind_speed DOUBLE PRECISION NOT NULL,
-    fetched_at TIMESTAMP,
+    fetched_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_city ON weathers(city);
-CREATE INDEX idx_created_at ON weathers(created_at DESC);
+CREATE INDEX idx_fetched_at ON weathers(fetched_at DESC);
 
 -- +migrate Down
 DROP TABLE IF EXISTS weather;
