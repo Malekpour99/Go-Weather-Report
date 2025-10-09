@@ -5,10 +5,12 @@ import (
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
 	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
+	"github.com/google/uuid"
 )
 
 type Repository interface {
 	GetAllWeathers(ctx context.Context) ([]models.Weather, error)
+	GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error)
 }
 
 type Config struct {
@@ -27,7 +29,7 @@ func New(config Config, repository Repository) Service {
 	}
 }
 
-func (s Service) ListAllWeathers(ctx context.Context) ([]schemata.WeatherResponse, error) {
+func (s Service) GetAllWeathers(ctx context.Context) ([]schemata.WeatherResponse, error) {
 	weathers, err := s.repository.GetAllWeathers(ctx)
 	if err != nil {
 		return nil, err
@@ -39,4 +41,14 @@ func (s Service) ListAllWeathers(ctx context.Context) ([]schemata.WeatherRespons
 	}
 
 	return responses, nil
+}
+
+func (s *Service) GetWeatherByID(ctx context.Context, id uuid.UUID) (*schemata.WeatherResponse, error) {
+	weather, err := s.repository.GetWeatherByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	response := weather.ToResponse()
+	return &response, nil
 }
