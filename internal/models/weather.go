@@ -10,13 +10,13 @@ import (
 
 type Weather struct {
 	ID          uuid.UUID `gorm:"type:uuid;default:uuid_generate_v4();primaryKey"`
-	City        string    `gorm:"type:varchar(120);not null"`
-	Country     string    `gorm:"type:varchar(60);not null"`
+	City        string    `gorm:"type:varchar(120);not null;uniqueIndex:idx_city_country"`
+	Country     string    `gorm:"type:varchar(60);not null;uniqueIndex:idx_city_country"`
 	Temperature float64   `gorm:"not null"`
 	Description string    `gorm:"type:varchar(255)"`
 	Humidity    int       `gorm:"not null"`
 	WindSpeed   float64   `gorm:"not null"`
-	FetchedAt   time.Time `gorm:""`
+	FetchedAt   time.Time
 	CreatedAt   time.Time `gorm:"not null;autoCreateTime"`
 	UpdatedAt   time.Time `gorm:"not null;autoUpdateTime"`
 }
