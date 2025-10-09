@@ -16,3 +16,27 @@ type WeatherResponse struct {
 	WindSpeed   float64   `json:"wind_speed"`
 	FetchedAt   time.Time `json:"fetched_at"`
 }
+
+type CreateWeatherInput struct {
+	CityName string `json:"city_name" validate:"required"`
+	Country  string `json:"country" validate:"required"`
+}
+
+// OpenWeatherMap API response structures
+type OpenWeatherResponse struct {
+	Main struct {
+		Temp     float64 `json:"temp"`
+		Humidity int     `json:"humidity"`
+	} `json:"main"`
+	Weather []struct {
+		Description string `json:"description"`
+	} `json:"weather"`
+	Wind struct {
+		Speed float64 `json:"speed"`
+	} `json:"wind"`
+	Sys struct {
+		Country string `json:"country"`
+	} `json:"sys"`
+	Name string `json:"name"`
+	Dt   int64  `json:"dt"`
+}
