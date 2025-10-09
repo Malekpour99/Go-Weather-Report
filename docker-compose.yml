@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: weather_db
+    environment:
+      POSTGRES_USER: weatherapp_user
+      POSTGRES_PASSWORD: weatherapp_password
+      POSTGRES_DB: weatherapp_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weatherapp_user -d weatherapp_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - weatherapp_network
+
+volumes:
+  postgres_data:
+
+networks:
+  weatherapp_network:
