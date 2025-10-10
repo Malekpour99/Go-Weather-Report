@@ -2,6 +2,7 @@ package weatherhandler
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/httpmsg"
@@ -117,4 +118,29 @@ func (h *Handler) DeleteWeather(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusNoContent, nil)
+}
+
+// GetLatestWeatherByCity retrieves the latest weather record for a specified city
+func (h *Handler) GetLatestWeatherByCity(c echo.Context) error {
+	city := c.Param("city")
+
+	req := schemata.LatestWeatherRequest{
+		City: strings.ToLower(city),
+	}
+
+	if fieldErrors, err := h.weatherValidator.ValidateLatestWeatherRequest(req); err != nil {
+		msg, code := httpmsg.Error(err)
+		return c.JSON(code, echo.Map{
+			"message": msg,
+			"errors":  fieldErrors,
+		})
+	}
+
+	weather, err := h.weatherSvc.GetLatestWeatherByCity(c.Request().Context(), req)
+	if err != nil {
+		msg, code := httpmsg.Error(err)
+		return echo.NewHTTPError(code, msg)
+	}
+
+	return c.JSON(http.StatusOK, weather)
 }
