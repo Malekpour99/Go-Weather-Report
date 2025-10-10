@@ -1,5 +1,5 @@
 production:
   dialect: postgres
-  datasource: host=localhost port=5432 user=weatherapp_user password=weatherapp_password dbname=weatherapp_db sslmode=disable
+  datasource: host=postgres port=5432 user=weatherapp_user password=weatherapp_password dbname=weatherapp_db sslmode=disable
   dir: migrations
   table: migrations
