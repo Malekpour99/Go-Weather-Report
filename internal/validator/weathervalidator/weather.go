@@ -113,3 +113,29 @@ func (v Validator) ValidateUpdateWeatherRequest(req schemata.UpdateWeatherReques
 
 	return nil, nil
 }
+
+func (v Validator) ValidateLatestWeatherRequest(req schemata.LatestWeatherRequest) (map[string]string, error) {
+	const op = "weathervalidator.ValidateLatestWeatherRequest"
+
+	if err := validation.ValidateStruct(&req,
+		validation.Field(&req.City,
+			validation.Required,
+			validation.Length(CityMinLength, CityMaxLength)),
+	); err != nil {
+		errorsMap := make(map[string]string)
+
+		// Type assert to validation.Errors to extract field-level errors
+		if errs, ok := err.(validation.Errors); ok {
+			for field, fieldErr := range errs {
+				errorsMap[field] = fieldErr.Error()
+			}
+		}
+
+		return errorsMap,
+			richerror.New(op).WithMessage(errormsg.ErrorMsgInvalidInput).
+				WithKind(richerror.KindInvalid).
+				WithMeta(map[string]any{"req": req}).WithError(err)
+	}
+
+	return nil, nil
+}
