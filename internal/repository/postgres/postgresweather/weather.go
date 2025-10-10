@@ -67,3 +67,38 @@ func (r *DB) CreateWeather(ctx context.Context, weather *models.Weather) (*model
 
 	return weather, nil
 }
+
+func (r *DB) UpdateWeather(ctx context.Context, id uuid.UUID, updates map[string]any) (*models.Weather, error) {
+	const op = "postgresweather.UpdateWeather"
+
+	var weather models.Weather
+
+	result := r.conn.WithContext(ctx).First(&weather, "id = ?", id)
+	if result.Error != nil {
+		if result.Error == gorm.ErrRecordNotFound {
+			return nil, richerror.New(op).
+				WithError(result.Error).
+				WithMessage(errormsg.ErrorMsgNotFound).
+				WithKind(richerror.KindNotFound)
+		}
+
+		return nil, richerror.New(op).
+			WithError(result.Error).
+			WithMessage(errormsg.ErrorMsgCantScanQueryResult).
+			WithKind(richerror.KindUnexpected)
+	}
+
+	updateResult := r.conn.WithContext(ctx).
+		Model(&weather).
+		Updates(updates)
+
+	if updateResult.Error != nil {
+		return nil, richerror.New(op).
+			WithError(updateResult.Error).
+			WithMessage(errormsg.ErrorMsgCantUpdate).
+			WithKind(richerror.KindUnexpected).
+			WithMeta(map[string]any{"id": id, "updates": updates})
+	}
+
+	return &weather, nil
+}
