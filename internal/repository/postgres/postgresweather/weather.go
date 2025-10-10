@@ -124,3 +124,30 @@ func (r *DB) DeleteWeather(ctx context.Context, id uuid.UUID) error {
 
 	return nil
 }
+
+func (r *DB) GetLatestWeatherByCity(ctx context.Context, city string) (*models.Weather, error) {
+	const op = "postgresweather.GetLatestWeatherByCity"
+	var weather models.Weather
+
+	result := r.conn.WithContext(ctx).
+		Where("city ILIKE ?", city). // Case-insensitive match
+		Order("fetched_at DESC").
+		First(&weather)
+
+	err := result.Error
+	if err == gorm.ErrRecordNotFound {
+		return nil, richerror.New(op).
+			WithError(err).
+			WithMessage(errormsg.ErrorMsgNotFound).
+			WithKind(richerror.KindNotFound)
+	}
+
+	if err != nil {
+		return nil, richerror.New(op).
+			WithError(err).
+			WithMessage(errormsg.ErrorMsgCantScanQueryResult).
+			WithKind(richerror.KindUnexpected)
+	}
+
+	return &weather, nil
+}
