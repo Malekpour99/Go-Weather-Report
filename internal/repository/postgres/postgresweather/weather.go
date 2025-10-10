@@ -102,3 +102,25 @@ func (r *DB) UpdateWeather(ctx context.Context, id uuid.UUID, updates map[string
 
 	return &weather, nil
 }
+
+func (r *DB) DeleteWeather(ctx context.Context, id uuid.UUID) error {
+	const op = "postgresweather.DeleteWeather"
+
+	result := r.conn.WithContext(ctx).Delete(&models.Weather{}, "id = ?", id)
+	if result.Error != nil {
+		return richerror.New(op).
+			WithError(result.Error).
+			WithMessage(errormsg.ErrorMsgCantDelete).
+			WithKind(richerror.KindUnexpected).
+			WithMeta(map[string]any{"id": id})
+	}
+
+	if result.RowsAffected == 0 {
+		return richerror.New(op).
+			WithMessage(errormsg.ErrorMsgNotFound).
+			WithKind(richerror.KindNotFound).
+			WithMeta(map[string]any{"id": id})
+	}
+
+	return nil
+}
