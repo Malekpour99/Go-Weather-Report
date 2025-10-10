@@ -29,6 +29,10 @@ type UpdateWeatherRequest struct {
 	WindSpeed   *float64 `json:"wind_speed"`
 }
 
+type LatestWeatherRequest struct {
+	City string
+}
+
 // OpenWeatherMap API response structures
 type OpenWeatherResponse struct {
 	Main struct {

@@ -16,6 +16,7 @@ import (
 type Repository interface {
 	GetAllWeathers(ctx context.Context) ([]models.Weather, error)
 	GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error)
+	GetLatestWeatherByCity(ctx context.Context, city string) (*models.Weather, error)
 	CreateWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error)
 	UpdateWeather(ctx context.Context, id uuid.UUID, updates map[string]any) (*models.Weather, error)
 	DeleteWeather(ctx context.Context, id uuid.UUID) error
@@ -143,4 +144,16 @@ func (s *Service) DeleteWeather(ctx context.Context, id uuid.UUID) error {
 	}
 
 	return nil
+}
+
+func (s *Service) GetLatestWeatherByCity(ctx context.Context, req schemata.LatestWeatherRequest) (*schemata.WeatherResponse, error) {
+	const op = "weatherservice.GetLatestWeatherByCity"
+
+	weather, err := s.repository.GetLatestWeatherByCity(ctx, req.City)
+	if err != nil {
+		return nil, richerror.New(op).WithError(err)
+	}
+
+	response := weather.ToResponse()
+	return &response, nil
 }
