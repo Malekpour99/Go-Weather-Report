@@ -9,4 +9,5 @@ func (h Handler) SetRoutes(httpServer *echo.Echo) {
 	weatherGroup.GET("/:id", h.GetWeatherByID)
 	weatherGroup.POST("", h.CreateWeather)
 	weatherGroup.PUT("/:id", h.UpdateWeather)
+	weatherGroup.DELETE("/:id", h.DeleteWeather)
 }

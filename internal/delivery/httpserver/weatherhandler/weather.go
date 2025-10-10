@@ -66,6 +66,7 @@ func (h *Handler) CreateWeather(c echo.Context) error {
 	return c.JSON(http.StatusCreated, weather)
 }
 
+// UpdateWeather updates an existing weather record by its UUID
 func (h *Handler) UpdateWeather(c echo.Context) error {
 	idStr := c.Param("id")
 
@@ -98,4 +99,22 @@ func (h *Handler) UpdateWeather(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, weather)
+}
+
+// DeleteWeather deletes a weather record by its UUID
+func (h *Handler) DeleteWeather(c echo.Context) error {
+	idStr := c.Param("id")
+
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, echo.Map{"error": "Invalid UUID format"})
+	}
+
+	svcErr := h.weatherSvc.DeleteWeather(c.Request().Context(), id)
+	if svcErr != nil {
+		msg, code := httpmsg.Error(svcErr)
+		return echo.NewHTTPError(code, msg)
+	}
+
+	return c.JSON(http.StatusNoContent, nil)
 }
