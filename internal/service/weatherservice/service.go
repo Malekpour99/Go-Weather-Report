@@ -18,6 +18,7 @@ type Repository interface {
 	GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error)
 	CreateWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error)
 	UpdateWeather(ctx context.Context, id uuid.UUID, updates map[string]any) (*models.Weather, error)
+	DeleteWeather(ctx context.Context, id uuid.UUID) error
 }
 
 type Config struct {
@@ -131,4 +132,15 @@ func (s *Service) UpdateWeather(ctx context.Context, id uuid.UUID, updateReq sch
 
 	response := updatedWeather.ToResponse()
 	return &response, nil
+}
+
+func (s *Service) DeleteWeather(ctx context.Context, id uuid.UUID) error {
+	const op = "weatherservice.DeleteWeather"
+
+	err := s.repository.DeleteWeather(ctx, id)
+	if err != nil {
+		return richerror.New(op).WithError(err)
+	}
+
+	return nil
 }
