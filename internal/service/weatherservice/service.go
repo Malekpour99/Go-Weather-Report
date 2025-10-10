@@ -64,7 +64,7 @@ func (s *Service) GetWeatherByID(ctx context.Context, id uuid.UUID) (*schemata.W
 	return &response, nil
 }
 
-func (s *Service) CreateWeather(ctx context.Context, weatherInput schemata.CreateWeatherInput) (*schemata.WeatherResponse, error) {
+func (s *Service) CreateWeather(ctx context.Context, weatherInput schemata.CreateWeatherRequest) (*schemata.WeatherResponse, error) {
 	const op = "weatherservice.CreateWeather"
 
 	resp, err := openweather.GetWeather(ctx, weatherInput.CityName, weatherInput.Country, s.config.APIKey)

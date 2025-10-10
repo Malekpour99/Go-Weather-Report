@@ -17,9 +17,9 @@ type WeatherResponse struct {
 	FetchedAt   time.Time `json:"fetched_at"`
 }
 
-type CreateWeatherInput struct {
-	CityName string `json:"city_name" validate:"required"`
-	Country  string `json:"country" validate:"required"`
+type CreateWeatherRequest struct {
+	CityName string `json:"city_name"`
+	Country  string `json:"country"`
 }
 
 // OpenWeatherMap API response structures

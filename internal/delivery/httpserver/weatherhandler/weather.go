@@ -40,9 +40,8 @@ func (h *Handler) GetWeatherByID(c echo.Context) error {
 
 // CreateWeather fetches weather data from OpenWeatherMap and stores it
 func (h *Handler) CreateWeather(c echo.Context) error {
-	var req schemata.CreateWeatherInput
+	var req schemata.CreateWeatherRequest
 
-	// Bind JSON request to struct
 	if err := c.Bind(&req); err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]any{
 			"error":   "invalid_request",
@@ -50,11 +49,11 @@ func (h *Handler) CreateWeather(c echo.Context) error {
 		})
 	}
 
-	// Validate struct fields
-	if err := h.validate.Struct(req); err != nil {
-		return c.JSON(http.StatusBadRequest, map[string]any{
-			"error":   "validation_error",
-			"message": err.Error(),
+	if fieldErrors, err := h.weatherValidator.ValidateCreateWeatherRequest(req); err != nil {
+		msg, code := httpmsg.Error(err)
+		return c.JSON(code, echo.Map{
+			"message": msg,
+			"errors":  fieldErrors,
 		})
 	}
 

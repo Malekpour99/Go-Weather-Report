@@ -12,6 +12,7 @@ import (
 	"github.com/Malekpour99/Go-Weather-Report/internal/delivery/httpserver/weatherhandler"
 	"github.com/Malekpour99/Go-Weather-Report/internal/repository/postgres/postgresweather"
 	"github.com/Malekpour99/Go-Weather-Report/internal/service/weatherservice"
+	"github.com/Malekpour99/Go-Weather-Report/internal/validator/weathervalidator"
 	"github.com/Malekpour99/Go-Weather-Report/logger"
 	_ "github.com/lib/pq"
 	"go.uber.org/zap"
@@ -44,7 +45,8 @@ func main() {
 	// Initialize repository, service, and handlers with GORM DB
 	repo := postgresweather.New(gormDB)
 	svc := weatherservice.New(cfg.Weather, repo)
-	weatherhandler_ := weatherhandler.New(svc)
+	weatherValidator := weathervalidator.New()
+	weatherhandler_ := weatherhandler.New(svc, weatherValidator)
 
 	server := httpserver.New(*cfg, weatherhandler_)
 
