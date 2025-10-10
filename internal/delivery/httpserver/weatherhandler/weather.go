@@ -29,13 +29,13 @@ func (h *Handler) GetWeatherByID(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, echo.Map{"error": "Invalid UUID format"})
 	}
 
-	weathers, err := h.weatherSvc.GetWeatherByID(c.Request().Context(), id)
+	weather, err := h.weatherSvc.GetWeatherByID(c.Request().Context(), id)
 	if err != nil {
 		msg, code := httpmsg.Error(err)
 		return echo.NewHTTPError(code, msg)
 	}
 
-	return c.JSON(http.StatusOK, weathers)
+	return c.JSON(http.StatusOK, weather)
 }
 
 // CreateWeather fetches weather data from OpenWeatherMap and stores it
@@ -64,4 +64,38 @@ func (h *Handler) CreateWeather(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusCreated, weather)
+}
+
+func (h *Handler) UpdateWeather(c echo.Context) error {
+	idStr := c.Param("id")
+
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, echo.Map{"error": "Invalid UUID format"})
+	}
+
+	var req schemata.UpdateWeatherRequest
+
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]any{
+			"error":   "invalid_request",
+			"message": err.Error(),
+		})
+	}
+
+	if fieldErrors, err := h.weatherValidator.ValidateUpdateWeatherRequest(req); err != nil {
+		msg, code := httpmsg.Error(err)
+		return c.JSON(code, echo.Map{
+			"message": msg,
+			"errors":  fieldErrors,
+		})
+	}
+
+	weather, err := h.weatherSvc.UpdateWeather(c.Request().Context(), id, req)
+	if err != nil {
+		msg, code := httpmsg.Error(err)
+		return echo.NewHTTPError(code, msg)
+	}
+
+	return c.JSON(http.StatusOK, weather)
 }
