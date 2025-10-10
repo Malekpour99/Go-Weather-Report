@@ -70,7 +70,7 @@ func ConnectGORM(cfg Config) (*gorm.DB, error) {
 
 func RunMigrations(db *sql.DB, cfg Config) error {
 	migrations := &migrate.FileMigrationSource{
-		Dir: "internal/repository/postgres/migrations",
+		Dir: "migrations",
 	}
 
 	n, err := migrate.Exec(db, "postgres", migrations, migrate.Up)
