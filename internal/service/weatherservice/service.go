@@ -3,13 +3,13 @@ package weatherservice
 import (
 	"context"
 	"encoding/json"
-	"reflect"
 	"time"
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
 	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/openweather"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/richerror"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/utils"
 	"github.com/google/uuid"
 )
 
@@ -117,25 +117,7 @@ func (s *Service) CreateWeather(ctx context.Context, createReq schemata.CreateWe
 func (s *Service) UpdateWeather(ctx context.Context, id uuid.UUID, updateReq schemata.UpdateWeatherRequest) (*schemata.WeatherResponse, error) {
 	const op = "weatherservice.UpdateWeather"
 
-	updatesMap := make(map[string]any)
-	val := reflect.ValueOf(updateReq)
-	typ := reflect.TypeOf(updateReq)
-
-	for i := 0; i < val.NumField(); i++ {
-		field := val.Field(i)
-		fieldType := typ.Field(i)
-		jsonTag := fieldType.Tag.Get("json")
-
-		// Only consider exported fields with a JSON tag
-		if jsonTag == "" || jsonTag == "-" {
-			continue
-		}
-
-		// Dereference pointer fields and check for nil
-		if field.Kind() == reflect.Ptr && !field.IsNil() {
-			updatesMap[jsonTag] = field.Elem().Interface()
-		}
-	}
+	updatesMap := utils.BuildUpdateMap(updateReq)
 
 	updatedWeather, err := s.repository.UpdateWeather(ctx, id, updatesMap)
 	if err != nil {
