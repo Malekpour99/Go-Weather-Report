@@ -3,6 +3,7 @@ package weatherservice
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
@@ -93,8 +94,8 @@ func (s *Service) CreateWeather(ctx context.Context, createReq schemata.CreateWe
 	}
 
 	weather := &models.Weather{
-		City:        weather_data.Name,
-		Country:     weather_data.Sys.Country,
+		City:        strings.ToLower(weather_data.Name),
+		Country:     strings.ToLower(weather_data.Sys.Country),
 		Temperature: weather_data.Main.Temp,
 		Humidity:    weather_data.Main.Humidity,
 		WindSpeed:   weather_data.Wind.Speed,
