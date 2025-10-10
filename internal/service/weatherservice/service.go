@@ -3,6 +3,7 @@ package weatherservice
 import (
 	"context"
 	"encoding/json"
+	"reflect"
 	"time"
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
@@ -16,6 +17,7 @@ type Repository interface {
 	GetAllWeathers(ctx context.Context) ([]models.Weather, error)
 	GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error)
 	CreateWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error)
+	UpdateWeather(ctx context.Context, id uuid.UUID, updates map[string]any) (*models.Weather, error)
 }
 
 type Config struct {
@@ -64,17 +66,17 @@ func (s *Service) GetWeatherByID(ctx context.Context, id uuid.UUID) (*schemata.W
 	return &response, nil
 }
 
-func (s *Service) CreateWeather(ctx context.Context, weatherInput schemata.CreateWeatherRequest) (*schemata.WeatherResponse, error) {
+func (s *Service) CreateWeather(ctx context.Context, createReq schemata.CreateWeatherRequest) (*schemata.WeatherResponse, error) {
 	const op = "weatherservice.CreateWeather"
 
-	resp, err := openweather.GetWeather(ctx, weatherInput.CityName, weatherInput.Country, s.config.APIKey)
+	resp, err := openweather.GetWeather(ctx, createReq.CityName, createReq.Country, s.config.APIKey)
 	if err != nil {
 		return nil, richerror.New(op).
 			WithError(err).
 			WithMessage("failed to get weather from open weather").
 			WithMeta(map[string]any{
-				"city_name": weatherInput.CityName,
-				"country":   weatherInput.Country,
+				"city_name": createReq.CityName,
+				"country":   createReq.Country,
 			})
 	}
 	defer resp.Body.Close()
@@ -109,5 +111,42 @@ func (s *Service) CreateWeather(ctx context.Context, weatherInput schemata.Creat
 	}
 
 	response := upsertedWeather.ToResponse()
+	return &response, nil
+}
+
+func (s *Service) UpdateWeather(ctx context.Context, id uuid.UUID, updateReq schemata.UpdateWeatherRequest) (*schemata.WeatherResponse, error) {
+	const op = "weatherservice.UpdateWeather"
+
+	updatesMap := make(map[string]any)
+	val := reflect.ValueOf(updateReq)
+	typ := reflect.TypeOf(updateReq)
+
+	for i := 0; i < val.NumField(); i++ {
+		field := val.Field(i)
+		fieldType := typ.Field(i)
+		jsonTag := fieldType.Tag.Get("json")
+
+		// Only consider exported fields with a JSON tag
+		if jsonTag == "" || jsonTag == "-" {
+			continue
+		}
+
+		// Dereference pointer fields and check for nil
+		if field.Kind() == reflect.Ptr && !field.IsNil() {
+			updatesMap[jsonTag] = field.Elem().Interface()
+		}
+	}
+
+	updatedWeather, err := s.repository.UpdateWeather(ctx, id, updatesMap)
+	if err != nil {
+		return nil, richerror.New(op).
+			WithError(err).
+			WithMeta(map[string]any{
+				"id":      id,
+				"updates": updateReq,
+			})
+	}
+
+	response := updatedWeather.ToResponse()
 	return &response, nil
 }

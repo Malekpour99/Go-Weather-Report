@@ -22,6 +22,13 @@ type CreateWeatherRequest struct {
 	Country  string `json:"country"`
 }
 
+type UpdateWeatherRequest struct {
+	Temperature *float64 `json:"temperature"`
+	Description *string  `json:"description"`
+	Humidity    *int     `json:"humidity"`
+	WindSpeed   *float64 `json:"wind_speed"`
+}
+
 // OpenWeatherMap API response structures
 type OpenWeatherResponse struct {
 	Main struct {
