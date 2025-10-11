@@ -9,13 +9,14 @@ import (
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
 	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/openweather"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/pagination"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/richerror"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/utils"
 	"github.com/google/uuid"
 )
 
 type Repository interface {
-	GetAllWeathers(ctx context.Context) ([]models.Weather, error)
+	GetAllWeathers(ctx context.Context, pagination *pagination.Pagination) ([]models.Weather, error)
 	GetWeatherByID(ctx context.Context, id uuid.UUID) (*models.Weather, error)
 	GetLatestWeatherByCity(ctx context.Context, city string) (*models.Weather, error)
 	CreateWeather(ctx context.Context, weather *models.Weather) (*models.Weather, error)
@@ -39,10 +40,10 @@ func New(config Config, repository Repository) Service {
 	}
 }
 
-func (s Service) GetAllWeathers(ctx context.Context) ([]schemata.WeatherResponse, error) {
+func (s Service) GetAllWeathers(ctx context.Context, req schemata.AllWeathersRequest) ([]schemata.WeatherResponse, error) {
 	const op = "weatherservice.GetAllWeathers"
 
-	weathers, err := s.repository.GetAllWeathers(ctx)
+	weathers, err := s.repository.GetAllWeathers(ctx, req.Pagination)
 	if err != nil {
 		return nil, richerror.New(op).WithError(err)
 	}

@@ -3,6 +3,7 @@ package schemata
 import (
 	"time"
 
+	"github.com/Malekpour99/Go-Weather-Report/pkg/pagination"
 	"github.com/google/uuid"
 )
 
@@ -15,6 +16,10 @@ type WeatherResponse struct {
 	Humidity    int       `json:"humidity"`
 	WindSpeed   float64   `json:"wind_speed"`
 	FetchedAt   time.Time `json:"fetched_at"`
+}
+
+type AllWeathersRequest struct {
+	*pagination.Pagination
 }
 
 type CreateWeatherRequest struct {

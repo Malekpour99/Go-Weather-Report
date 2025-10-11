@@ -5,18 +5,26 @@ import (
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/models"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/errormsg"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/pagination"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/richerror"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
-func (r *DB) GetAllWeathers(ctx context.Context) ([]models.Weather, error) {
+func (r *DB) GetAllWeathers(ctx context.Context, pagination *pagination.Pagination) ([]models.Weather, error) {
 	const op = "postgresweather.GetAllWeathers"
 	var weathers []models.Weather
 
 	result := r.conn.WithContext(ctx).
-		Order("created_at DESC").
-		Find(&weathers)
+		Order("created_at DESC")
+
+	if pagination.Page > 0 && pagination.PageSize > 0 {
+		result = result.
+			Limit(pagination.PageSize).
+			Offset((pagination.Page - 1) * pagination.PageSize)
+	}
+
+	result = result.Find(&weathers)
 
 	if result.Error != nil {
 		return nil, richerror.New(op).

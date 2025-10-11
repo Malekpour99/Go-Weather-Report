@@ -6,13 +6,20 @@ import (
 
 	"github.com/Malekpour99/Go-Weather-Report/internal/schemata"
 	"github.com/Malekpour99/Go-Weather-Report/pkg/httpmsg"
+	"github.com/Malekpour99/Go-Weather-Report/pkg/pagination"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 )
 
 // GetAllWeathers retrieves all weather records
 func (h *Handler) GetAllWeathers(c echo.Context) error {
-	weathers, err := h.weatherSvc.GetAllWeathers(c.Request().Context())
+
+	paginationData := pagination.PreparePaginationData(c.QueryParam("page"), c.QueryParam("page_size"))
+	req := schemata.AllWeathersRequest{
+		Pagination: paginationData,
+	}
+
+	weathers, err := h.weatherSvc.GetAllWeathers(c.Request().Context(), req)
 	if err != nil {
 		msg, code := httpmsg.Error(err)
 		return echo.NewHTTPError(code, msg)
